@@ -9,6 +9,16 @@ alerts="$dir/usage-alerts"
 attempt="$dir/usage-refresh-at"
 lock="$dir/usage-refresh.lock"
 self="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
+alert_dir="$dir"
+alert_script="$self"
+alert_helper="$(dirname "$self")/swiftbar-alerts.sh"
+if [ -r "$alert_helper" ]; then
+  source "$alert_helper"
+  if [ "${1:-}" = alert ]; then
+    configure_alert "${2:-}" "${3:-}" "${4:-}"
+    exit $?
+  fi
+fi
 jq=$(command -v jq) || { printf "%s\n" "GPT ?" "Install jq to display Codex usage."; exit 1; }
 now="$(date +%s)"
 official=https://chatgpt.com/codex/settings/usage
@@ -148,6 +158,10 @@ case "$mode" in
 esac
 if [ "$five_display" = '?' ] && [ "$week_display" = '?' ]; then title='GPT ?'; fi
 tint="$(color "$max")"
+if declare -F usage_alert_active >/dev/null && usage_alert_active "$five" "$five_reset" "$week" "$week_reset"; then
+  title="⚠ $title"
+  tint="$(usage_alert_color)"
+fi
 printf '%s' "$title"
 if [ -n "$tint" ]; then printf ' | color=%s' "$tint"; fi
 printf '\nGPT / Codex | color=gray\n'
@@ -186,6 +200,8 @@ printf '%s\n' "--5h and weekly | bash=/bin/bash param1='$self' param2=mode param
 printf '%s\n' "--5h only | bash=/bin/bash param1='$self' param2=mode param3=short terminal=false refresh=true"
 printf '%s\n' "--Hide numbers | bash=/bin/bash param1='$self' param2=mode param3=icon terminal=false refresh=true"
 printf "Refresh | bash=/bin/bash param1='%s' param2=refresh terminal=false refresh=true\n" "$self"
+
+if declare -F show_alert_menu >/dev/null; then show_alert_menu; fi
 
 notify() {
   local name="$1" used="$2" reset="$3" level entry

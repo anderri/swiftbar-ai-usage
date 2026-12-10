@@ -2,6 +2,16 @@
 # Render Claude Code plan limits in SwiftBar.
 umask 077
 export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:${PATH:-}"
+alert_dir="$HOME/.claude"
+alert_script="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
+alert_helper="$(dirname "$alert_script")/swiftbar-alerts.sh"
+if [ -r "$alert_helper" ]; then
+  source "$alert_helper"
+  if [ "${1:-}" = alert ]; then
+    configure_alert "${2:-}" "${3:-}" "${4:-}"
+    exit $?
+  fi
+fi
 jq=$(command -v jq) || { printf "%s\n" "Install jq to display Claude usage."; exit 1; }
 
 CACHE="$HOME/.claude/usage-cache.json"
@@ -22,6 +32,7 @@ if ! "$jq" -e '(.updated_at | type == "number") and (.rate_limits | type == "obj
   echo "Claude usage | size=12 color=gray"
   echo "No usage data yet | color=gray"
   echo "Open Claude Code to update usage | size=12"
+  if declare -F show_alert_menu >/dev/null; then show_alert_menu; fi
   exit 0
 fi
 
@@ -69,7 +80,13 @@ case "$MODE" in
   *)     title="5h $(pct_or_dash "$p5") · W $(pct_or_dash "$p7")" ;;
 esac
 # Normal menu bar text color until a limit nears; then orange/red.
-if [ "$top" -ge $WARN ]; then echo "$title | color=$(color "$top")"; else echo "$title"; fi
+if declare -F usage_alert_active >/dev/null && usage_alert_active "${p5%.*}" "${r5%.*}" "${p7%.*}" "${r7%.*}"; then
+  echo "${title:+$title }⚠ | color=$(usage_alert_color)"
+elif [ "$top" -ge $WARN ]; then
+  echo "$title | color=$(color "$top")"
+else
+  echo "$title"
+fi
 echo "---"
 echo "Claude usage | size=12 color=gray"
 
@@ -98,3 +115,5 @@ for m in "full:5h and weekly (5h 22% · W 3%)" "short:5h only (5h 22%)" "icon:Hi
   if [ "$key" = "$MODE" ]; then echo "--$label | checked=true"
   else echo "--$label | bash='$0' param1=mode param2=$key terminal=false refresh=true"; fi
 done
+
+if declare -F show_alert_menu >/dev/null; then show_alert_menu; fi

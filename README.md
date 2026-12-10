@@ -34,6 +34,7 @@ mkdir -p "$plugin_dir"
    ```bash
    mkdir -p "$HOME/.codex"
    install -m 755 scripts/codex-usage.sh "$HOME/.codex/codex-usage.sh"
+   install -m 644 scripts/swiftbar-alerts.sh "$HOME/.codex/swiftbar-alerts.sh"
    install -m 755 plugins/gpt.10s.sh "$plugin_dir/gpt.10s.sh"
    ```
 
@@ -54,6 +55,7 @@ The script calls `account/rateLimits/read` on the [Codex App Server](https://dev
    ```bash
    mkdir -p "$HOME/.claude"
    install -m 755 scripts/ljh-claude-usage.sh "$HOME/.claude/ljh-claude-usage.sh"
+   install -m 644 scripts/swiftbar-alerts.sh "$HOME/.claude/swiftbar-alerts.sh"
    install -m 755 scripts/statusline-usage.sh "$HOME/.claude/swiftbar-statusline-usage.sh"
    install -m 755 plugins/claude.10s.sh "$plugin_dir/claude.10s.sh"
    ```
@@ -76,6 +78,14 @@ The script calls `account/rateLimits/read` on the [Codex App Server](https://dev
    ```
 
 The [Claude Code status line](https://code.claude.com/docs/en/statusline) command saves the limits it receives to a local cache. SwiftBar reads the last saved values every 10 seconds. The **Refresh** menu item rereads the cache. A new response in Claude Code can update the values.
+
+## Configure usage alerts
+
+Open either plugin and choose **Alerts → Daily (5-hour)** or **Alerts → Weekly → Set percentage…**. Enter a whole percentage from 1 to 100 and click **Save**. Each plugin stores its two settings separately. Use **Turn off** to disable an alert.
+
+When usage reaches an enabled threshold, the menu bar indicator shows ⚠ and alternates between red and orange on the 10-second SwiftBar refresh. It returns to its usual appearance when neither alert is active. **Daily** uses the rolling 5-hour limit. **Weekly** uses the 7-day limit.
+
+If you already installed the plugins, repeat the file-copy step for each plugin you use to install the updated scripts and the alerts helper.
 
 ## Troubleshooting
 
