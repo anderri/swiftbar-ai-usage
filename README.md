@@ -1,29 +1,31 @@
 # SwiftBar AI Usage
 
-Dois plugins independentes para acompanhar o percentual usado e o horário de renovação dos limites de 5 horas e semanal do **Codex** e do **Claude Code** na barra de menus do macOS. Você pode instalar só o plugin que usa.
+[Português (Brasil)](README.pt-BR.md)
 
-## 1. Preparar o SwiftBar
+Two independent SwiftBar plugins that show how much of your **Codex** and **Claude Code** 5-hour and weekly limits you’ve used, along with the reset times, in the macOS menu bar. Install either plugin or both.
 
-Instale o [SwiftBar](https://github.com/swiftbar/SwiftBar/releases) e o `jq`. Se você usa Homebrew:
+## 1. Set up SwiftBar
+
+Install [SwiftBar](https://github.com/swiftbar/SwiftBar/releases) and `jq`. If you use Homebrew:
 
 ```bash
 brew install --cask swiftbar
 brew install jq
 ```
 
-Abra o SwiftBar e selecione uma pasta para os plugins. Os exemplos abaixo usam `~/SwiftBar`. Se você escolheu outra pasta, altere o caminho em `plugin_dir`.
+Open SwiftBar and select a plugin folder. The examples use `~/SwiftBar`. If you chose a different folder, set `plugin_dir` to that path.
 
-Baixe este projeto por **Code → Download ZIP**, descompacte e abra o Terminal na pasta extraída. Execute:
+Download this project using **Code → Download ZIP**, extract it, and open Terminal in the extracted folder. Run:
 
 ```bash
 plugin_dir="$HOME/SwiftBar"
 mkdir -p "$plugin_dir"
 ```
 
-## 2. Instalar o plugin do Codex
+## 2. Install the Codex plugin
 
-1. Instale o [Codex CLI](https://developers.openai.com/codex/cli) e rode `codex login`. Entre com sua conta ChatGPT.
-2. Na pasta do projeto, copie os arquivos:
+1. Install the [Codex CLI](https://developers.openai.com/codex/cli), run `codex login`, and sign in with your ChatGPT account.
+2. From the project folder, copy the files:
 
    ```bash
    mkdir -p "$HOME/.codex"
@@ -31,19 +33,19 @@ mkdir -p "$plugin_dir"
    install -m 755 plugins/gpt.10s.sh "$plugin_dir/gpt.10s.sh"
    ```
 
-3. Rode a primeira atualização. Se o comando funcionar, o menu do SwiftBar mostrará os dados na próxima atualização.
+3. Fetch the first usage snapshot and check the output. SwiftBar will show the data on its next refresh.
 
    ```bash
    /bin/bash "$HOME/.codex/codex-usage.sh" refresh
    "$plugin_dir/gpt.10s.sh"
    ```
 
-O script consulta `account/rateLimits/read` no [Codex App Server](https://developers.openai.com/codex/app-server/) usando a sessão local do Codex. O SwiftBar redesenha o indicador a cada 10 segundos. O script reutiliza o cache por até cinco minutos antes de tentar uma nova consulta.
+The script calls `account/rateLimits/read` on the [Codex App Server](https://developers.openai.com/codex/app-server/) using your local Codex session. SwiftBar refreshes the display every 10 seconds. The script waits until the cached data is at least five minutes old before trying to fetch new values automatically.
 
-## 3. Instalar o plugin do Claude Code
+## 3. Install the Claude Code plugin
 
-1. Instale o [Claude Code](https://code.claude.com/docs/en/setup) e entre com uma assinatura do Claude que forneça os limites de 5 horas e de 7 dias à barra de status.
-2. Na pasta do projeto, copie os arquivos:
+1. Install [Claude Code](https://code.claude.com/docs/en/setup) and sign in with a Claude subscription that provides 5-hour and 7-day limits to the status line.
+2. From the project folder, copy the files:
 
    ```bash
    mkdir -p "$HOME/.claude"
@@ -52,7 +54,7 @@ O script consulta `account/rateLimits/read` no [Codex App Server](https://develo
    install -m 755 plugins/claude.10s.sh "$plugin_dir/claude.10s.sh"
    ```
 
-3. Abra `~/.claude/settings.json` em um editor. Se o arquivo ainda não existir, crie-o com o JSON abaixo. Se já existir, adicione a propriedade `statusLine` ao objeto existente, preservando as outras configurações. Se você já tem uma `statusLine` personalizada, guarde a configuração anterior. O Claude Code usa um comando de status por vez.
+3. Open `~/.claude/settings.json` in an editor. If the file doesn’t exist yet, create it with the JSON below. If it already exists, add `statusLine` to the existing JSON object and preserve the other settings. If you already use a custom status line, save your current configuration first. Claude Code runs one status line command at a time.
 
    ```json
    {
@@ -63,21 +65,21 @@ O script consulta `account/rateLimits/read` no [Codex App Server](https://develo
    }
    ```
 
-4. Abra uma nova sessão do Claude Code e envie uma mensagem. Após a primeira resposta com os limites do plano, confira a saída:
+4. Start a new Claude Code session and send a message. After the first response that includes plan limits, check the plugin output:
 
    ```bash
    "$plugin_dir/claude.10s.sh"
    ```
 
-O comando da [barra de status do Claude Code](https://code.claude.com/docs/en/statusline) grava os limites recebidos em um cache local. O SwiftBar lê o último valor salvo a cada 10 segundos. O menu **Refresh** relê esse cache. Uma resposta nova no Claude Code pode atualizar os valores.
+The [Claude Code status line](https://code.claude.com/docs/en/statusline) command saves the limits it receives to a local cache. SwiftBar reads the last saved values every 10 seconds. The **Refresh** menu item rereads the cache. A new response in Claude Code can update the values.
 
-## Solução de problemas
+## Troubleshooting
 
-| Sintoma | O que verificar |
+| Symptom | What to check |
 | --- | --- |
-| Plugin não aparece | Confirme a pasta selecionada no SwiftBar e se os arquivos `*.10s.sh` estão nela e têm permissão de execução. |
-| Codex mostra `GPT ?` | Confira `command -v jq`, `command -v codex` e o login. Rode `bash ~/.codex/codex-usage.sh probe` para ver o resultado da consulta ou a mensagem de erro. |
-| Claude mostra `Claude ?` | Confira o JSON, reinicie o Claude Code e envie uma mensagem. Verifique se `~/.claude/usage-cache.json` foi criado. Os campos dependem da conta e da resposta da sessão. |
-| Claude mostra valores antigos | Envie uma mensagem em uma sessão ativa do Claude Code para que a barra de status receba dados novos. |
+| The plugin doesn’t appear | Confirm which folder SwiftBar is using and check that the executable `*.10s.sh` files are in that folder. |
+| Codex shows `GPT ?` | Check `command -v jq`, `command -v codex`, and your Codex login. Run `bash ~/.codex/codex-usage.sh probe` to see the result or error. |
+| Claude shows `Claude ?` | Check your JSON, restart Claude Code, and send a message. Verify that `~/.claude/usage-cache.json` exists. The available limits depend on the account and the session response. |
+| Claude shows old values | Send a message in an active Claude Code session so the status line can receive fresh data. |
 
-Para remover um plugin, retire seu arquivo `*.10s.sh` da pasta do SwiftBar. Para desativar também a coleta do Claude, remova a propriedade `statusLine` adicionada ou restaure a configuração anterior.
+To remove a plugin, take its `*.10s.sh` file out of the SwiftBar plugin folder. To also stop collecting Claude usage data, remove the added `statusLine` setting or restore your previous configuration.
