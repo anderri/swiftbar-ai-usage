@@ -8,6 +8,12 @@ Two independent SwiftBar plugins that show how much of your **Codex** and **Clau
 | --- | --- |
 | ![Claude Code 5-hour and weekly limits](docs/swiftbar-claude-menu.png) | ![Codex 5-hour and weekly limits and menu controls](docs/swiftbar-codex-menu.png) |
 
+## What is SwiftBar?
+
+SwiftBar is a macOS app that runs scripts and displays their output in the menu bar. It includes a plugin catalog you can browse from **SwiftBar → Get Plugins…**, and you can add your own scripts to its plugin folder. [SwiftBar project](https://github.com/swiftbar/SwiftBar#plugin-repository)
+
+I decided to build my own plugins because I wanted to see my Codex and Claude Code usage limits and reset times at a glance, right from the menu bar.
+
 ## 1. Set up SwiftBar
 
 Install [SwiftBar](https://github.com/swiftbar/SwiftBar/releases) and `jq`. If you use Homebrew:
