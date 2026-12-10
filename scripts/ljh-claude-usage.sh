@@ -82,6 +82,8 @@ esac
 # Normal menu bar text color until a limit nears; then orange/red.
 if declare -F usage_alert_active >/dev/null && usage_alert_active "${p5%.*}" "${r5%.*}" "${p7%.*}" "${r7%.*}"; then
   echo "${title:+$title }⚠ | color=$(usage_alert_color)"
+elif declare -F usage_range_color >/dev/null && range_tint="$(usage_range_color "$top")"; then
+  echo "$title | color=$range_tint"
 elif [ "$top" -ge $WARN ]; then
   echo "$title | color=$(color "$top")"
 else

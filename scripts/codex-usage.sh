@@ -158,6 +158,10 @@ case "$mode" in
 esac
 if [ "$five_display" = '?' ] && [ "$week_display" = '?' ]; then title='GPT ?'; fi
 tint="$(color "$max")"
+if declare -F usage_range_color >/dev/null && { [ "$five_display" != '?' ] || [ "$week_display" != '?' ]; }; then
+  range_tint="$(usage_range_color "$max")"
+  if [ -n "$range_tint" ]; then tint="$range_tint"; fi
+fi
 if declare -F usage_alert_active >/dev/null && usage_alert_active "$five" "$five_reset" "$week" "$week_reset"; then
   title="⚠ $title"
   tint="$(usage_alert_color)"

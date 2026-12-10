@@ -93,6 +93,12 @@ When usage reaches the threshold, the menu bar indicator shows ⚠ in the select
 
 If you already installed the plugins, repeat the file-copy step for each plugin you use to install the updated scripts and the alerts helper.
 
+## Configure display color ranges
+
+Choose **Color ranges → Configure three ranges…** and set the starting percentage and color for each range in ascending order. For example, 0% green, 60% blue, and 85% pink means the indicator is green below 60%, blue from 60% through 84%, and pink at 85% or higher. The display uses the higher of the current 5-hour and weekly usage percentages. Below the first configured range, it uses the default display color.
+
+An active alert overrides the display range with the alert’s own color. Use **Restore default display colors** to remove custom ranges while keeping your alerts.
+
 ## Troubleshooting
 
 | Symptom | What to check |
