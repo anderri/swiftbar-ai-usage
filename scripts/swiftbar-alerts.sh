@@ -56,12 +56,12 @@ write_alert_preference() {
 
 alert_palette_color() {
   case "$1" in
-    Cyan) printf '%s' '#006B78,#67E8F9';;
-    Orange) printf '%s' '#9A4200,#FDBA74';;
-    Blue) printf '%s' '#1747A6,#93C5FD';;
-    Purple) printf '%s' '#6B21A8,#D8B4FE';;
-    Green) printf '%s' '#166534,#86EFAC';;
-    Pink) printf '%s' '#9D174D,#F9A8D4';;
+    Cyan) printf '%s' '#8AF2FF';;
+    Orange) printf '%s' '#FFD166';;
+    Blue) printf '%s' '#A9CFFF';;
+    Purple) printf '%s' '#E5CCFF';;
+    Green) printf '%s' '#A3F7B5';;
+    Pink) printf '%s' '#FFB8DF';;
     *) return 2;;
   esac
 }
