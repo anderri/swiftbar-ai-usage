@@ -62,54 +62,64 @@ alert_palette_color() {
     Purple) printf '%s' '#E5CCFF';;
     Green) printf '%s' '#A3F7B5';;
     Pink) printf '%s' '#FFB8DF';;
+    Yellow) printf '%s' '#FFF085';;
+    White) printf '%s' '#FFFFFF';;
     *) return 2;;
   esac
 }
 
+valid_alert_colors() {
+  local color seen=' '
+  [ "$#" -gt 0 ] || return 2
+  for color in "$@"; do
+    alert_palette_color "$color" >/dev/null || return 2
+    case "$seen" in *" $color "*) return 2;; esac
+    seen="$seen$color "
+  done
+}
+
 read_alert_colors() {
-  local first second extra
-  if { read -r first second extra < "$alert_dir/swiftbar-alert-colors"; } 2>/dev/null &&
-     [ -z "$extra" ] && [ "$first" != "$second" ] &&
-     alert_palette_color "$first" >/dev/null && alert_palette_color "$second" >/dev/null; then
-    printf '%s %s\n' "$first" "$second"
+  local colors=()
+  if { read -r -a colors < "$alert_dir/swiftbar-alert-colors"; } 2>/dev/null &&
+     valid_alert_colors "${colors[@]}"; then
+    printf '%s\n' "${colors[*]}"
   else
     printf '%s\n' 'Cyan Orange'
   fi
 }
 
 configure_alert_colors() {
-  local action="$1" pair="$2" first second extra
+  local action="$1" selection="$2" colors=()
   case "$action" in
     reset) rm -f "$alert_dir/swiftbar-alert-colors"; return $?;;
     prompt)
-      read -r first second <<< "$(read_alert_colors)"
-      pair="$(/usr/bin/osascript - "$first" "$second" <<'APPLESCRIPT'
+      read -r -a colors <<< "$(read_alert_colors)"
+      selection="$(/usr/bin/osascript - "${colors[@]}" <<'APPLESCRIPT'
 on run argv
-  set palette to {"Cyan", "Orange", "Blue", "Purple", "Green", "Pink"}
-  set firstChoice to choose from list palette with title "SwiftBar Alert Colors" with prompt "Choose the first alert color." default items {item 1 of argv}
-  if firstChoice is false then return ""
-  set firstColor to item 1 of firstChoice
-  set remainingColors to {}
-  repeat with colorName in palette
-    if (contents of colorName) is not firstColor then set end of remainingColors to contents of colorName
+  set palette to {"🔹  Cyan", "🟧  Orange", "🟦  Blue", "🟪  Purple", "🟩  Green", "🩷  Pink", "🟨  Yellow", "⬜  White"}
+  set currentSelection to {}
+  repeat with colorRow in palette
+    if (last word of (contents of colorRow)) is in argv then set end of currentSelection to contents of colorRow
   end repeat
-  set secondDefault to item 2 of argv
-  if secondDefault is firstColor then set secondDefault to item 1 of remainingColors
-  set secondChoice to choose from list remainingColors with title "SwiftBar Alert Colors" with prompt "Choose the second alert color." default items {secondDefault}
-  if secondChoice is false then return ""
-  return firstColor & " " & item 1 of secondChoice
+  set selectedRows to choose from list palette with title "SwiftBar Alert Palette" with prompt "Select one color for a steady alert. Select multiple colors with ⌘-click to cycle through them every 10 seconds." default items currentSelection OK button name "Save" with multiple selections allowed
+  if selectedRows is false then return ""
+  set savedColors to {}
+  repeat with colorRow in selectedRows
+    set end of savedColors to last word of (contents of colorRow)
+  end repeat
+  set text item delimiters to " "
+  return savedColors as text
 end run
 APPLESCRIPT
       )" || return 1
-      [ -n "$pair" ] || return 0
+      [ -n "$selection" ] || return 0
       ;;
     set) ;;
     *) return 2;;
   esac
-  read -r first second extra <<< "$pair"
-  [ -z "$extra" ] && [ "$first" != "$second" ] &&
-    alert_palette_color "$first" >/dev/null && alert_palette_color "$second" >/dev/null || return 2
-  write_alert_preference swiftbar-alert-colors "$first $second"
+  read -r -a colors <<< "$selection"
+  valid_alert_colors "${colors[@]}" || return 2
+  write_alert_preference swiftbar-alert-colors "${colors[*]}"
 }
 
 alert_reached() {
@@ -123,17 +133,13 @@ usage_alert_active() {
 }
 
 usage_alert_color() {
-  local first second
-  read -r first second <<< "$(read_alert_colors)"
-  if [ $((now / 10 % 2)) -eq 0 ]; then
-    alert_palette_color "$first"
-  else
-    alert_palette_color "$second"
-  fi
+  local colors=()
+  read -r -a colors <<< "$(read_alert_colors)"
+  alert_palette_color "${colors[now / 10 % ${#colors[@]}]}"
 }
 
 show_alert_menu() {
-  local window label threshold action first second
+  local window label threshold action colors
   local command="bash=/bin/bash param1='$alert_script' param2=alert"
   printf '%s\n' 'Alerts'
   for window in daily weekly; do
@@ -149,8 +155,8 @@ show_alert_menu() {
       printf '%s\n' "--Disable $label alert | $command param3=$window param4=off terminal=false refresh=true"
     fi
   done
-  read -r first second <<< "$(read_alert_colors)"
-  printf '%s\n' "--Choose alert colors ($first / $second)… | $command param3=colors param4=prompt terminal=false refresh=true"
+  colors="$(read_alert_colors)"
+  printf '%s\n' "--Choose alert palette (${colors// /, })… | $command param3=colors param4=prompt terminal=false refresh=true"
   if [ -f "$alert_dir/swiftbar-alert-colors" ]; then
     printf '%s\n' "--Restore default alert colors | $command param3=colors param4=reset terminal=false refresh=true"
   fi
