@@ -87,11 +87,9 @@ The [Claude Code status line](https://code.claude.com/docs/en/statusline) comman
 
 ## Configure usage alerts
 
-Open either plugin and choose **Alerts**. Select **Set Daily (5-hour) alert…** or **Set Weekly alert…**, enter a whole percentage from 1 to 100, and click **Save**. Once an alert is set, use **Edit** to change its percentage or **Disable** to turn it off. Each plugin stores its two settings separately.
+Open either plugin and choose **Alerts**. Select **Set Daily (5-hour) alert…** or **Set Weekly alert…**, enter a whole percentage from 1 to 100, and click **Next**. Choose one color for that alert and click **Save**. Use **Edit** to change its percentage or color, or **Disable** to turn it off.
 
-When usage reaches an enabled threshold, the menu bar indicator shows ⚠ and cycles through the selected colors on the 10-second SwiftBar refresh. It returns to its usual appearance when neither alert is active. **Daily** uses the rolling 5-hour limit. **Weekly** uses the 7-day limit.
-
-Choose **Alerts → Choose alert palette…**. Select one color for a steady highlight, or hold **⌘** while clicking to select multiple colors. The palette includes Cyan, Orange, Blue, Purple, Green, Pink, Yellow, and White. Each plugin remembers its own selection. Use **Restore default alert colors** to return to cyan and orange.
+When usage reaches the threshold, the menu bar indicator shows ⚠ in the selected color. If both alerts are active, the weekly alert color takes priority. The indicator returns to its usual appearance when neither alert is active.
 
 If you already installed the plugins, repeat the file-copy step for each plugin you use to install the updated scripts and the alerts helper.
 
