@@ -89,7 +89,7 @@ The [Claude Code status line](https://code.claude.com/docs/en/statusline) comman
 
 Open either plugin and choose **Alerts**. Select **Set Daily (5-hour) alert…** or **Set Weekly alert…**, enter a whole percentage from 1 to 100, and click **Save**. Once an alert is set, use **Edit** to change its percentage or **Disable** to turn it off. Each plugin stores its two settings separately.
 
-When usage reaches an enabled threshold, the menu bar indicator shows ⚠ and alternates between red and orange on the 10-second SwiftBar refresh. It returns to its usual appearance when neither alert is active. **Daily** uses the rolling 5-hour limit. **Weekly** uses the 7-day limit.
+When usage reaches an enabled threshold, the menu bar indicator shows ⚠ and alternates between cyan and orange on the 10-second SwiftBar refresh. It returns to its usual appearance when neither alert is active. **Daily** uses the rolling 5-hour limit. **Weekly** uses the 7-day limit.
 
 If you already installed the plugins, repeat the file-copy step for each plugin you use to install the updated scripts and the alerts helper.
 
