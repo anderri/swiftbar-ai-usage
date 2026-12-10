@@ -61,15 +61,20 @@ usage_alert_color() {
 }
 
 show_alert_menu() {
-  local window label threshold
+  local window label threshold action
+  local command="bash=/bin/bash param1='$alert_script' param2=alert"
   printf '%s\n' 'Alerts'
   for window in daily weekly; do
     case "$window" in daily) label='Daily (5-hour)';; weekly) label='Weekly';; esac
     threshold="$(read_alert_threshold "$window")"
-    printf '%s\n' "--$label: ${threshold:+$threshold%}${threshold:-Off}"
-    printf '%s\n' "----Set percentage… | bash=/bin/bash param1='$alert_script' param2=alert param3=$window param4=prompt terminal=false refresh=true"
     if [ -n "$threshold" ]; then
-      printf '%s\n' "----Turn off | bash=/bin/bash param1='$alert_script' param2=alert param3=$window param4=off terminal=false refresh=true"
+      action="Edit $label alert ($threshold%)…"
+    else
+      action="Set $label alert…"
+    fi
+    printf '%s\n' "--$action | $command param3=$window param4=prompt terminal=false refresh=true"
+    if [ -n "$threshold" ]; then
+      printf '%s\n' "--Disable $label alert | $command param3=$window param4=off terminal=false refresh=true"
     fi
   done
 }
