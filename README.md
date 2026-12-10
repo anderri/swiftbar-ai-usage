@@ -4,6 +4,8 @@
 
 Two independent SwiftBar plugins that show how much of your **Codex** and **Claude Code** 5-hour and weekly limits you’ve used, along with the reset times, in the macOS menu bar. Install either plugin or both.
 
+![Illustrated preview of both plugins with sample usage data](docs/swiftbar-usage-preview.png)
+
 ## 1. Set up SwiftBar
 
 Install [SwiftBar](https://github.com/swiftbar/SwiftBar/releases) and `jq`. If you use Homebrew:

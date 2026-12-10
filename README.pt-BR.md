@@ -4,6 +4,8 @@
 
 Dois plugins independentes para acompanhar o percentual usado e o horário de renovação dos limites de 5 horas e semanal do **Codex** e do **Claude Code** na barra de menus do macOS. Você pode instalar só o plugin que usa.
 
+![Prévia ilustrativa dos dois plugins com dados de exemplo](docs/swiftbar-usage-preview.png)
+
 ## 1. Preparar o SwiftBar
 
 Instale o [SwiftBar](https://github.com/swiftbar/SwiftBar/releases) e o `jq`. Se você usa Homebrew:
