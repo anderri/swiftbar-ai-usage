@@ -32,7 +32,7 @@ read_reply() {
       return 0
     fi
   done
-  printf 'Codex App Server: sem resposta para a solicitação %s.\n' "$1" >&2
+  printf 'Codex App Server: no response to request %s.\n' "$1" >&2
   return 1
 }
 
@@ -47,7 +47,7 @@ fetch_quota() (
       done
     fi
   fi
-  if [ -z "$local_bin" ]; then printf 'Codex CLI não encontrado.\n' >&2; exit 1; fi
+  if [ -z "$local_bin" ]; then printf 'Codex CLI not found.\n' >&2; exit 1; fi
 
   tmp="$(mktemp -d "${TMPDIR:-/tmp}/codex-quota.XXXXXX")" || exit 1
   pid=
@@ -72,7 +72,7 @@ fetch_quota() (
           | first // null
           | if . == null then null else {used_percentage: .usedPercent, resets_at: .resetsAt} end;
         {updated_at:$now, five_hour:window(300), weekly:window(10080)}
-      | if .five_hour == null and .weekly == null then error("O Codex não retornou janelas de 5 h ou semanal") else . end
+      | if .five_hour == null and .weekly == null then error("Codex did not return 5-hour or weekly limits") else . end
     end'
 )
 
@@ -172,7 +172,7 @@ show_window() {
 }
 
 if [ "$five_display" = '?' ] && [ "$week_display" = '?' ]; then
-  printf '%s\n' 'Sem dados. Entre no Codex CLI com ChatGPT e selecione Refresh.'
+  printf '%s\n' 'No usage data. Sign in to the Codex CLI with ChatGPT and select Refresh.'
 else
   show_window '5h' "$five" "$five_reset" "$five_display"
   show_window 'Weekly' "$week" "$week_reset" "$week_display"
@@ -182,9 +182,9 @@ else
 fi
 printf 'Official Codex usage | href=%s\n' "$official"
 printf 'Display\n'
-printf '%s\n' "--5h e semanal | bash=/bin/bash param1='$self' param2=mode param3=full terminal=false refresh=true"
-printf '%s\n' "--Só 5h | bash=/bin/bash param1='$self' param2=mode param3=short terminal=false refresh=true"
-printf '%s\n' "--Esconder números | bash=/bin/bash param1='$self' param2=mode param3=icon terminal=false refresh=true"
+printf '%s\n' "--5h and weekly | bash=/bin/bash param1='$self' param2=mode param3=full terminal=false refresh=true"
+printf '%s\n' "--5h only | bash=/bin/bash param1='$self' param2=mode param3=short terminal=false refresh=true"
+printf '%s\n' "--Hide numbers | bash=/bin/bash param1='$self' param2=mode param3=icon terminal=false refresh=true"
 printf "Refresh | bash=/bin/bash param1='%s' param2=refresh terminal=false refresh=true\n" "$self"
 
 notify() {
@@ -198,7 +198,7 @@ notify() {
       if ! grep -qxF "$entry" "$alerts" 2>/dev/null; then
         if /usr/bin/osascript - "$name" "$used" >/dev/null 2>&1 <<'APPLESCRIPT'
 on run argv
-  display notification ((item 1 of argv) & ": " & (item 2 of argv) & "% da quota usada") with title "GPT / Codex" sound name "Glass"
+  display notification ((item 1 of argv) & ": " & (item 2 of argv) & "% of limit used") with title "GPT / Codex" sound name "Glass"
 end run
 APPLESCRIPT
         then printf '%s\n' "$entry" >>"$alerts"; fi
