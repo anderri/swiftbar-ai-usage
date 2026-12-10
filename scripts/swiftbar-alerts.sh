@@ -57,7 +57,7 @@ usage_alert_active() {
 
 usage_alert_color() {
   # Each 10-second redraw alternates the menu bar indicator between two colors.
-  if [ $((now / 10 % 2)) -eq 0 ]; then printf red; else printf orange; fi
+  if [ $((now / 10 % 2)) -eq 0 ]; then printf '%s' '#006B78,#67E8F9'; else printf orange; fi
 }
 
 show_alert_menu() {
